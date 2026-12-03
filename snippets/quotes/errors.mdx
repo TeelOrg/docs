@@ -4,6 +4,7 @@ Quote errors come in three shapes. Always check `success`.
 |---|---|---|
 | `200` | `error.code`, with `success: false` | No quote could be produced. Body: `{"success": false, "error": {"code": "…", "retryable": true}}`. Codes: `corridor_unsupported`, `provider_corridor_not_enabled` (contact support to enable the corridor), `amount_out_of_range`, `provider_kyc_required`, `rate_unavailable`, `provider_down`, `settlement_unavailable`, `unknown`. Retry only when `retryable` is `true`. Treat an unknown code as a generic failure. |
 | `400` | none | A required parameter is missing or not positive. Body: `{"success": false, "error": "…"}`. |
+| `400` | none | On an offramp quote, `cryptoTicker` is not a known ticker. Body: `{"success": false, "error": "…"}`. |
 | `400` | `INVALID_PARAMETER` | `userPaymentMethodId`, `recipientPaymentMethodId` or `recipientId` is not a UUID. |
 | `400` | `INVALID_PAYOUT_RAIL` | `payoutRail` is not a rail of the payout currency. |
 | `401` | `UNAUTHORIZED` | Missing or invalid key. |

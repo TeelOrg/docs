@@ -29,7 +29,7 @@ Returns every available route for converting stablecoin into a fiat payout. Send
   Exact amount the recipient receives. Send this or `usdcAmount`.
 </ParamField>
 <ParamField query="cryptoTicker" type="string">
-  With `targetAmount`: the stablecoin to price on, for a source that is not a wallet. An unknown ticker is `400`.
+  Stablecoin to price on, with `usdcAmount` or `targetAmount`, for a source that is not a wallet. A wallet source is always priced on its own asset. A ticker names its chain, for example `USDCPOLYGON` or `USDTTRON`. A bare `USDC` is USDC on Ethereum. An unknown ticker is `400`.
 </ParamField>
 <ParamField query="userPaymentMethodId" type="string">
   Your funding payment method. Prices the quote from that source, including a held balance's funding fee. Must be yours.
@@ -42,6 +42,15 @@ Returns every available route for converting stablecoin into a fiat payout. Send
 </ParamField>
 <ParamField query="payoutRail" type="string">
   Only routes that pay this rail of the payout currency, for example `instapay` or `ach`. A value that is not a rail of the currency is `400 INVALID_PAYOUT_RAIL`.
+</ParamField>
+<ParamField query="destinationCountry" type="string">
+  ISO 3166-1 alpha-2 country the payout lands in, for example `HK`. Prices a country-sensitive corridor when you have no recipient yet, such as a USD wire to Hong Kong. Ignored when you send `recipientId` or `recipientPaymentMethodId`.
+</ParamField>
+<ParamField query="fundingRail" type="string">
+  Only for a held-balance source (a `userPaymentMethodId` backed by a receiving account). Keeps only routes funded on this rail, for example `fedwire`, or `internal` when the paying provider holds the balance. Omit it to let every funding rail compete. A rail the source cannot fund on is `422 FUNDING_RAIL_UNSUPPORTED`.
+</ParamField>
+<ParamField query="firm" type="boolean" default="false">
+  When `true`, skip indicative fallbacks and return only quotes the provider will honour at execute time.
 </ParamField>
 
 ## Response
