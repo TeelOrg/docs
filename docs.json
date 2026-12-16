@@ -62,7 +62,8 @@
               "guides/stablecoin-collections",
               "guides/fiat-collections",
               "guides/settlements",
-              "guides/webhooks"
+              "guides/webhooks",
+              "guides/sandbox-testing"
             ]
           }
         ]
@@ -161,7 +162,8 @@
                   "api-reference/collections/payment-links/list",
                   "api-reference/collections/payment-links/get",
                   "api-reference/collections/payment-links/create",
-                  "api-reference/collections/payment-links/void"
+                  "api-reference/collections/payment-links/void",
+                  "api-reference/collections/payment-links/test-payment"
                 ]
               },
               {

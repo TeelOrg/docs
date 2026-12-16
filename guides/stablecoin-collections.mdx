@@ -3,7 +3,7 @@ title: Stablecoin collections
 description: Invoice a payer, let them pay in stablecoin, and get notified when it lands
 ---
 
-Collect payment in stablecoin: create a buyer, issue them a payment link, and receive `collections.payment_link.paid` when it is paid. In sandbox you can pay the link yourself with a real testnet transfer, so you can run the whole flow without a wallet.
+Collect payment in stablecoin: create a buyer, issue them a payment link, and receive `collections.payment_link.paid` when it is paid. In sandbox you can pay the link yourself with a simulated payment, so you can run the whole flow without a wallet.
 
 ## Flow overview
 
@@ -111,11 +111,13 @@ In production, the payer sends `usdtAmount` to `depositAddress` from their own w
 
 ### Simulate payment in sandbox
 
-Sandbox has two public simulator routes. They take the link's `reference` and need no API key, because they stand in for the payer. Like every route, they answer with or without the `/api` prefix, so `$TEEL_API/sandbox/collections/…` below is `POST /api/sandbox/collections/…`.
+With your API key, pay a stablecoin link with [`POST /collections/payment-links/{id}/test-payment`](/api-reference/collections/payment-links/test-payment). It takes the link's `id`.
+
+Sandbox also has public simulator routes, which the payer pages call. The two below take the link's `reference` and need no API key, because they stand in for the payer. Like every route, they answer with or without the `/api` prefix, so `$TEEL_API/sandbox/collections/…` below is `POST /api/sandbox/collections/…`. See [Testing in sandbox](/guides/sandbox-testing) for everything sandbox simulates.
 
 <Tabs>
   <Tab title="Stablecoin link">
-    `POST /api/sandbox/collections/payment-links/{reference}/test-payment` sends `usdtAmount` to the link's deposit address from Teel's sandbox payer. **This is a real testnet transfer on Tron Nile**, so the link goes through the same detection and confirmation as a real payment.
+    `POST /api/sandbox/collections/payment-links/{reference}/test-payment` pays the link's `usdtAmount` with a simulated payment. It works on any network and token the link accepts, with or without a buyer. Nothing moves on chain: the link goes through the same detection and confirmation as a real payment, and you receive the same webhooks. `txRef` is a synthetic hash that names no real transaction.
 
     ```bash
     curl -X POST $TEEL_API/sandbox/collections/payment-links/PL-K5XQ2M7RZJ4NVB6TQW3YHPDLCE/test-payment
@@ -146,11 +148,9 @@ Sandbox has two public simulator routes. They take the link's `reference` and ne
 | Limit | Value | What happens |
 | --- | --- | --- |
 | Payments per link | One | A second `test-payment` on the same link returns `409 CONFLICT`. |
-| Test-payment total per business | 100 USDT per rolling 24 hours | Past it, `429 RATE_LIMITED`. |
-| Largest link you can test-pay | 100 USDT (`usdtAmount`) | A larger link returns `422 SANDBOX_RULE_VIOLATION`. Issue a smaller invoice. |
-| Request rate | 1 request per second per IP (short bursts allowed) | `429` with `Retry-After`. This body has no `code`. |
+| Request rate (public routes) | 1 request per second per IP (short bursts allowed) | `429` with `Retry-After`. This body has no `code`. |
 
-`test-payment` also refuses a link that is not `open` (`409 CONFLICT`), a link with no buyer (`422 SANDBOX_PAYER_LINK_HAS_NO_BUYER`), and a `fiat` link (`422 SANDBOX_PAYER_WRONG_SETTLEMENT_ASSET`). Both return `403 SANDBOX_PROD_REFUSED` in production.
+`test-payment` also refuses a link that is not `open`, and a `fiat` link, with `409 CONFLICT`. In production the public route answers `403 SANDBOX_PROD_REFUSED`. The API route does too, once the key passes its scope and collections checks; a key that fails one gets that error instead.
 
 ## Step 5: Receive the webhook
 

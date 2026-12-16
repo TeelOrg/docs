@@ -22,7 +22,7 @@ sk_<env>_<43 url-safe base64 chars>
 | `sk_test_` | Sandbox     | `https://api.teel.finance/sandbox`  |
 
 <Note>
-  Sandbox provider APIs don't move real funds — use `sk_test_…` keys against `api.teel.finance/sandbox` for end-to-end integration testing before switching to production credentials.
+  Sandbox moves no real funds. Use `sk_test_…` keys against `api.teel.finance/sandbox` for end-to-end integration testing before switching to production credentials. See [Testing in sandbox](/guides/sandbox-testing).
 </Note>
 
 The fixed `sk_` prefix is recognized by GitHub secret scanning, GitGuardian, and TruffleHog — if you accidentally commit a key, you'll get a leak notification. The visible `live` vs `test` distinction prevents the "prod creds in Slack" failure mode.
@@ -58,7 +58,7 @@ The sandbox key you claim from the dashboard's one-time **Your sandbox API key**
 | `webhooks:write` | Create / update / delete webhook subscriptions |
 | `webhooks:read` | List / fetch webhook subscriptions and deliveries |
 | `collections:read` | Read payment links, buyers, balances, receiving accounts, deposits and settlements; preview a settlement; subscribe to `collections.*` webhook events |
-| `collections:write` | Create / void payment links; create / update / delete buyers |
+| `collections:write` | Create / void payment links; test-pay payment links (sandbox); create / update / delete buyers |
 | `settlements:write` | Upload a settlement invoice and create settlements (moves money) |
 | `payment_methods:read` | List and read your funding sources, the `userPaymentMethodId` a payout is paid from |
 

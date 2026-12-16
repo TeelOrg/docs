@@ -1,0 +1,57 @@
+---
+title: Test-pay payment link (sandbox)
+api: POST /api/collections/payment-links/{id}/test-payment
+description: Pay one of your open stablecoin invoices with a simulated payment
+---
+
+import Headers from '/snippets/collections/headers.mdx';
+
+Sandbox only. Pays one of your own open stablecoin invoices with a simulated payment, so you can test the paid flow without a wallet or test tokens. It works on any network and token the invoice accepts, with or without a buyer. Nothing moves on chain. The invoice is paid exactly as a real payment would pay it, and you receive the same webhooks, including `collections.payment_link.paid`. The invoice's own amount is paid, once. See [Testing in sandbox](/guides/sandbox-testing).
+
+<Info>**Scope** `collections:write` · rate limit `collections_write` (30/min, burst 10) · needs collections enabled on your business · sandbox (`sk_test_`) only</Info>
+
+## Headers
+
+<Headers />
+
+## Path parameters
+
+<ParamField path="id" type="string" required>
+  Payment link UUID.
+</ParamField>
+
+## Response
+
+<ResponseField name="txRef" type="string" required>The simulated payment's transaction hash. It names no real transaction.</ResponseField>
+<ResponseField name="amount" type="string" required>Amount paid, a decimal string at the token's precision.</ResponseField>
+<ResponseField name="depositAddress" type="string" required>The invoice's payment address the payment was made to. Empty when the invoice has none.</ResponseField>
+<ResponseField name="simulated" type="boolean" required>Always `true`.</ResponseField>
+<ResponseField name="txUrl" type="string">Block explorer link. Absent for a simulated payment.</ResponseField>
+
+<ResponseExample>
+```json 200
+{
+  "txRef": "7c1f9e2d4b6a8c0e1f3a5b7d9c2e4f6a8b0d1c3e5f7a9b2c4d6e8f0a1b3c5d7e",
+  "amount": "75.112500",
+  "depositAddress": "TJ3pXbWq6kq1N9GmV2eYcR8sLhD4uZaF7w",
+  "simulated": true
+}
+```
+</ResponseExample>
+
+## Errors
+
+| Status | Code | When |
+| --- | --- | --- |
+| `400` | `INVALID_PARAMETER` | `id` is not a UUID. |
+| `400` | `ENTITY_REQUIRED` | The key's owner belongs to more than one business and `X-Teel-Entity-Id` is missing. |
+| `401` | `UNAUTHORIZED` | Missing or invalid key. |
+| `403` | `SANDBOX_PROD_REFUSED` | Called in production. The scope and collections checks run first, so a production key that fails one of them gets that error instead. |
+| `403` | `INSUFFICIENT_SCOPE` | Key lacks `collections:write`. |
+| `403` | `COLLECTIONS_NOT_ENABLED` | Collections is not enabled for your business. |
+| `403` | `COLLECTIONS_FROZEN` | Collections was switched off for your business. Links can be read but not test-paid. |
+| `404` | `NOT_FOUND` | No such link for your business. |
+| `409` | `CONFLICT` | The link is not `open`, has no stablecoin amount (a `fiat` link), or was already test-paid. `error` says which. |
+| `429` | `RATE_LIMITED` | `collections_write` budget exhausted. Wait for `Retry-After`. |
+| `502` | `DOWNSTREAM_UNAVAILABLE` | The payment could not be recorded. Retry. |
+| `503` | `DOWNSTREAM_UNAVAILABLE` | Test payments are temporarily unavailable. Retry later. |

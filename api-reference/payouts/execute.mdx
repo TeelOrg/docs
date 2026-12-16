@@ -43,7 +43,7 @@ Response: `{ "success": true, "data": { … } }`.
 <ParamField body="executionKind" type="string">`direct_bank` to pay a bank recipient from a held fiat balance without conversion. Requires `payoutRail`: `ach`, `fedwire`, `fednow`, `sepa`, `fps` or `chaps`.</ParamField>
 <ParamField body="paymentPurpose" type="string">Purpose code from [`GET /payouts/payment-purposes`](/api-reference/payouts/payment-purposes).</ParamField>
 <ParamField body="purposeDescription" type="string">Free-text purpose. Required, 10–255 characters, when `paymentPurpose` is `other`; otherwise `400 INVALID_PARAMETER`.</ParamField>
-<ParamField body="reference" type="string">Your reference, stored on the payout and returned on reads.</ParamField>
+<ParamField body="reference" type="string">Your reference, stored on the payout and returned on reads. In sandbox, ending it with one of the `-SBX-` test suffixes makes the payout fail at execute. See [Payout test outcomes](/guides/sandbox-testing#payout-test-outcomes).</ParamField>
 <ParamField body="supportingDocumentFileId" type="string">
   The `fileId` from [`POST /payouts/document`](/api-reference/payouts/upload-document), for a route that asks for a document. An id that is not a document your account uploaded is `400 INVALID_PARAMETER`. See [Supporting documents](/guides/supporting-documents).
 </ParamField>

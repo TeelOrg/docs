@@ -1,0 +1,130 @@
+---
+title: Testing in sandbox
+description: Get sandbox access, see what sandbox simulates, drive payouts and collections to each outcome, and test webhooks
+---
+
+Sandbox runs the same API as production, with the same routes, request shapes, statuses and webhooks. The difference is the money. No bank, payment network or chain is called, and nothing moves. Each step that would move money is simulated, and you receive the same webhooks a real movement would send.
+
+## Getting sandbox access
+
+Teel sets up your sandbox account. You don't need to send KYB documents.
+
+1. Give your Teel contact the email address you will sign in with.
+2. Teel sends you a sign-up link for that address. Sign up with the same email.
+3. Your sandbox business is ready when you first sign in. Its onboarding is simulated.
+4. The dashboard shows your first sandbox API key once, in the **Your sandbox API key** dialog. Copy it then: it is not shown again.
+
+The key from that dialog has no `payouts:read`, `webhooks:read` or `webhooks:write`. To read payouts, subscribe to webhooks, or for any other key, switch the dashboard header to **Sandbox** and create one from **Settings** → **API Keys**. See [Authentication](/authentication#scopes).
+
+## Environment
+
+| | Sandbox | Production |
+| --- | --- | --- |
+| Base URL | `https://api.teel.finance/sandbox` | `https://api.teel.finance` |
+| API key prefix | `sk_test_` | `sk_live_` |
+
+A key used against the wrong host is refused with `403 ENV_SCOPE_MISMATCH`. See [Authentication](/authentication) for how to create a sandbox key.
+
+## What is simulated
+
+- **Payouts** go through production's flow: quote, execute, funding, conversion and delivery. The provider steps are simulated, so a payout reaches `completed` without a real transfer. Use the [test outcomes](#payout-test-outcomes) below to make one fail.
+- **Stablecoin collections** are paid with a [test payment](#pay-a-stablecoin-invoice). No wallet or test tokens are needed.
+- **Fiat collections** are paid with the [fiat simulator](#pay-a-bank-transfer-invoice).
+- **Settlements** complete straight away. See [Settlements](/guides/settlements#sandbox).
+
+Every simulated change sends the webhook production would send for it. Build and test your webhook handling against sandbox. See [Webhooks in sandbox](#webhooks-in-sandbox).
+
+## Payout test outcomes
+
+To make a payout fail, end its `reference` with one of these suffixes. Case doesn't matter. The payout fails the way a provider decline would, with the `failureCode` shown. Production ignores these suffixes.
+
+| Suffix | `failureCode` |
+| --- | --- |
+| `-SBX-DECLINED` | `OFFRAMP_FAILED`, or `BANK_PAYOUT_DECLINED_AFTER_CONVERSION` on a route that converts before the bank payout |
+| `-SBX-ONRAMP-DECLINED` | `ONRAMP_FAILED` |
+| `-SBX-CORRIDOR` | `CORRIDOR_NOT_ENABLED` |
+| `-SBX-UNAVAILABLE` | `PROVIDER_UNAVAILABLE` |
+
+```bash
+curl -X POST https://api.teel.finance/sandbox/rfq/execute \
+  -H "Authorization: Bearer $TEEL_API_KEY" \
+  -H "Content-Type: application/json" \
+  -H "Idempotency-Key: $(uuidgen)" \
+  -d '{
+    "fromCurrency": "USD",
+    "toCurrency": "PHP",
+    "amount": 1000,
+    "recipientId": "<recipientId>",
+    "userPaymentMethodId": "<userPaymentMethodId>",
+    "reference": "INV-1042-SBX-DECLINED"
+  }'
+```
+
+`-SBX-DECLINED` takes effect at the step where the route's provider would decline:
+
+- On most routes, the payout is declined at execute and nothing is collected (`OFFRAMP_FAILED`).
+- On a route that converts to fiat before sending the bank payout, the decline comes after the conversion. The payout fails with `BANK_PAYOUT_DECLINED_AFTER_CONVERSION`, and the converted fiat stays, spendable, in your holding account.
+
+In a [batch](/guides/batch-payouts), the first payout whose reference ends in `-SBX-ONRAMP-DECLINED`, `-SBX-CORRIDOR` or `-SBX-UNAVAILABLE` decides the outcome for every payout in the batch.
+
+You receive `payout.status.updated` for the failure, as you would in production.
+
+## Pay a stablecoin invoice
+
+A test payment pays one of your open stablecoin invoices in full. It works on any network and token the invoice accepts, with or without a buyer. Nothing moves on chain. The invoice is paid exactly as a real payment would pay it, and you receive the same webhooks, including `collections.payment_link.paid`.
+
+There are two ways to send one:
+
+- **With your API key:** [`POST /collections/payment-links/{id}/test-payment`](/api-reference/collections/payment-links/test-payment) takes the link's `id`. It needs `collections:write`.
+- **As the payer:** `POST /api/sandbox/collections/payment-links/{reference}/test-payment` takes the link's public `reference` and needs no API key, because it stands in for the payer. The payer page's test-payment button calls it. It is limited to 1 request per second per IP.
+
+```bash
+curl -X POST https://api.teel.finance/sandbox/collections/payment-links/$LINK_ID/test-payment \
+  -H "Authorization: Bearer $TEEL_API_KEY"
+```
+
+Each invoice can be test-paid once. Both routes answer `409 CONFLICT` for an invoice that is not `open`, one with no stablecoin amount (a `fiat` link), or one already test-paid. In production the public route answers `403 SANDBOX_PROD_REFUSED`. The API route does too, once the key passes its scope and collections checks; a key that fails one gets that error instead. See [Stablecoin collections](/guides/stablecoin-collections#simulate-payment-in-sandbox) for the full flow.
+
+## Pay a bank-transfer invoice
+
+`POST /api/sandbox/collections/payment-links/{reference}/test-fiat-payment` marks an open `fiat` link paid, as though the payer had wired the invoice amount quoting its reference. It needs no API key. On the sandbox host its full URL starts `https://api.teel.finance/sandbox/sandbox/collections/…`: the first `/sandbox` selects the environment, the second is part of the route.
+
+```bash
+curl -X POST https://api.teel.finance/sandbox/sandbox/collections/payment-links/PL-MZ7Q4WX2NB5KD3RTY6PLVHC2EA/test-fiat-payment
+```
+
+The link turns `paid` and you receive `collections.payment_link.paid`. See [Fiat collections](/guides/fiat-collections#testing-in-sandbox) for its limits and errors.
+
+## Webhooks in sandbox
+
+Sandbox delivers webhooks to your endpoint exactly as production does: the same events, payloads, `Teel-Signature` signing, retries and replay. See [Webhooks](/guides/webhooks) for the format and how to verify signatures.
+
+Sandbox subscriptions are separate from production ones. Create one with an `sk_test_` key that has `webhooks:write`, and keep its `whsec_…` secret apart from your production secret. The key from the sign-up dialog lacks that scope. See [Getting sandbox access](#getting-sandbox-access).
+
+### Triggering each event
+
+| Event | How to trigger it in sandbox |
+| --- | --- |
+| `payout.created` | Execute a payout with [`POST /rfq/execute`](/api-reference/payouts/execute). |
+| `payout.status.updated` | Fires on every status change of that payout until it is `completed`. Add a [test suffix](#payout-test-outcomes) to get `failed` instead. |
+| `collections.payment_link.paid` | Make a [test payment](#pay-a-stablecoin-invoice) on an open stablecoin link, or [pay a bank-transfer link](#pay-a-bank-transfer-invoice). |
+| `collections.deposit.received` | Simulate an incoming bank deposit to a receiving account from the dashboard. There is no API route for it. |
+| `collections.offramp.status.updated` | Create a [settlement](/guides/settlements). Sandbox sends one event, with `status: "completed"`. |
+
+### Testing your endpoint
+
+1. Expose your handler on a public `https://` URL. Webhook URLs on `localhost` or a private network are rejected, so use a tunnel during development.
+2. Subscribe with [`POST /webhooks/subscriptions`](/api-reference/webhooks/subscriptions/create) on the sandbox host.
+3. Trigger an event from the table above.
+4. Check what Teel sent, and what your endpoint answered, with [`GET /webhooks/deliveries`](/api-reference/webhooks/deliveries/list).
+5. Send a delivery again with [`POST /webhooks/deliveries/{id}/replay`](/api-reference/webhooks/deliveries/replay). Use it to test that your handler dedupes and verifies signatures.
+
+## Moving to production
+
+- [ ] Create an `sk_live_` key with the **Production** switch in the dashboard, and point your client at `https://api.teel.finance`.
+- [ ] Create your production webhook subscriptions and store their new `whsec_…` secrets. Sandbox subscriptions and secrets don't carry over.
+- [ ] Create your recipients again in production. Sandbox data doesn't carry over.
+- [ ] Remove `-SBX-` suffixes from the references you send. Production ignores them, but they stay on the payout.
+- [ ] Remove test-payment calls and calls to the `/sandbox/` simulator routes. In production they are refused with `403`.
+- [ ] Fund fiat payouts for real. Sandbox reports a payout's funding as received for you; in production, send the transfer the payout's banking instructions ask for.
+- [ ] Drive your status handling from webhooks or polling, not from timings you saw in sandbox.

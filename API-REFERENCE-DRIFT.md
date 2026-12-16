@@ -14,6 +14,14 @@ except `models/...` (`teel-backend/go-apps/backend/shared/models/`) and quote-en
 These are not spec typos. The spec and pages describe the handler as it behaves; each item is a
 behaviour that needs an engineering decision.
 
+### Sandbox
+
+- **`-SBX-DECLINED` on a payout to your own account**: `openapi.yaml` (`reference` on
+  `/rfq/execute`) says such a payout "is not declined". On the sandbox's simulated
+  own-account route, `internal/bootstrap/simulated_bank_offramp.go` (`ExecuteOfframp`) declines it at
+  execute with `OFFRAMP_NOT_PLACED` (an `OfframpNotPlaced` refusal, classified in `providers/offramp_refusal.go`). `guides/sandbox-testing.mdx` leaves the own-account case out
+  until the spec and the handler agree.
+
 ### Partner responses
 
 - **Webhook subscription and delivery responses serve `userId`**: the handlers serialize
