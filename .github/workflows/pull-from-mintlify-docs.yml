@@ -78,12 +78,17 @@ jobs:
         #                    mintlify-docs might add under .github
         #   node_modules   — local build artifacts
         #   .DS_Store      — macOS junk
+        #   API-REFERENCE-DRIFT.md — internal engineering notes naming
+        #                    backend code paths; this repo is public.
+        #                    An excluded path is also kept from
+        #                    --delete, so it must not exist here.
         run: |
           rsync -av --delete \
             --exclude='.git' \
             --exclude='.github' \
             --exclude='node_modules' \
             --exclude='.DS_Store' \
+            --exclude='/API-REFERENCE-DRIFT.md' \
             source/ target/
 
       - name: Commit + push if changed
