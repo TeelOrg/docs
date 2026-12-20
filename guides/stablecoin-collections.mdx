@@ -133,7 +133,7 @@ Sandbox also has public simulator routes, which the payer pages call. The two be
     ```
   </Tab>
   <Tab title="Bank-transfer link">
-    `POST /api/sandbox/collections/payment-links/{reference}/test-fiat-payment` marks an open `fiat` link paid, as though the payer had wired the invoice amount quoting its reference.
+    `POST /api/sandbox/collections/payment-links/{reference}/test-fiat-payment` pays an open `fiat` link what is still owed, as though the payer had wired it quoting the link's reference, into the same account the payer page shows.
 
     ```bash
     curl -X POST $TEEL_API/sandbox/collections/payment-links/PL-MZ7Q4WX2NB5KD3RTY6PLVHC2EA/test-fiat-payment

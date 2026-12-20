@@ -131,7 +131,7 @@ In sandbox, simulate a payment through a fiat payment link. The simulator marks 
 curl -X POST $TEEL_API/sandbox/collections/payment-links/PL-MZ7Q4WX2NB5KD3RTY6PLVHC2EA/test-fiat-payment
 ```
 
-The link turns `paid` and you receive `collections.payment_link.paid`. Calling it again on a paid link is safe. The simulator is limited to 1 request per second per IP. It refuses `stablecoin` links (`422 SANDBOX_RULE_VIOLATION`) and links that are expired or voided (`409 CONFLICT`). See [Simulate payment in sandbox](/guides/stablecoin-collections#simulate-payment-in-sandbox).
+The simulator pays only what is still owed on the link, into the same account the payer page shows. The link turns `paid` and you receive `collections.payment_link.paid`. Calling it again on a paid link is safe: nothing is owed, so nothing is paid. The simulator is limited to 1 request per second per IP. It refuses `stablecoin` links (`422 SANDBOX_RULE_VIOLATION`) and links that are expired or voided (`409 CONFLICT`). See [Simulate payment in sandbox](/guides/stablecoin-collections#simulate-payment-in-sandbox).
 
 ## Next steps
 

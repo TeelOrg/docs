@@ -164,4 +164,8 @@ The full list is on [Create settlement](/api-reference/collections/settlements/c
 
 ## Sandbox
 
-In sandbox, settlements are simulated. Nothing leaves the platform, the custody check does not apply, and the settlement is recorded as `completed` straight away. You receive one `collections.offramp.status.updated` with `status: "completed"`. The preview, invoice upload, idempotency and balance checks behave as they do in production.
+In sandbox, settlements run production's path. Nothing leaves the platform. A settlement charges production's fee, and the preview shows production's `feeAmount` and `minimumAmount`. The settlement shows `settling`, then `completed` after a short delay. You receive `collections.offramp.status.updated` as it changes status. The preview, invoice upload, idempotency and balance checks behave as they do in production.
+
+- **Test a failed settlement.** End the `Idempotency-Key` of the create request with `-SBX-FAILED`. Case doesn't matter. The vendor refunds what it received, the settlement ends `failed`, and that amount is credited back once, to your client wallet. Teel's fee on the settlement is not refunded, as in production, so your balance ends lower than before by that fee.
+- **Settle stablecoin out to a Tron address.** A settlement to an address on another chain is refused with `422 SETTLEMENT_REFUSED` and `details.reason` `DESTINATION_INVALID`.
+- **Settle from a Teel-held wallet.** A settlement from an owner-held Tron wallet cannot complete today, as in production. It stays in flight (`transferring`) and blocks that business's further settlements of the same asset.

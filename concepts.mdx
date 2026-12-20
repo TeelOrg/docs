@@ -141,7 +141,6 @@ A deposit can first appear at any of these statuses, depending on what the bank 
 ```mermaid
 stateDiagram-v2
     [*] --> pending
-    [*] --> completed: sandbox
     pending --> transferring
     transferring --> settling
     transferring --> completed
@@ -161,7 +160,7 @@ stateDiagram-v2
 | `completed` | Delivered. Terminal. |
 | `failed` | Did not complete. `failureCode` says why. Terminal. |
 
-Every change fires `collections.offramp.status.updated`; a settlement created as `pending` fires nothing until its first change. A settlement can go from `transferring` straight to `completed`. In sandbox, a settlement is recorded as `completed` from the start and fires one event.
+Every change fires `collections.offramp.status.updated`; a settlement created as `pending` fires nothing until its first change. A settlement can go from `transferring` straight to `completed`. In sandbox, a settlement follows production's statuses. It rests at `settling`, then moves to `completed` after a short delay, and fires an event at each status change, as in production.
 
 ### Settlement reasons
 

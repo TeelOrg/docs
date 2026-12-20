@@ -174,4 +174,4 @@ If the settlement is not recorded yet at the early answer, the body is instead:
 
 ## Sandbox
 
-In sandbox, settlements are simulated. Nothing leaves the platform, the custody check does not apply, and the settlement is recorded as `completed` straight away. It sends one `collections.offramp.status.updated` webhook.
+In sandbox, settlements run production's path and charge production's fee. Nothing leaves the platform. The settlement shows `settling`, then `completed` after a short delay, and sends `collections.offramp.status.updated` as it changes status. An `Idempotency-Key` ending in `-SBX-FAILED` makes the vendor refund the settlement, which ends `failed`. A settlement to a stablecoin address on any chain but Tron is refused with `422 SETTLEMENT_REFUSED` and `details.reason` `DESTINATION_INVALID`. See [Settlements](/guides/settlements#sandbox).

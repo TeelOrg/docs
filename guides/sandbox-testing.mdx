@@ -14,6 +14,8 @@ Teel sets up your sandbox account. You don't need to send KYB documents.
 3. Your sandbox business is ready when you first sign in. Its onboarding is simulated.
 4. The dashboard shows your first sandbox API key once, in the **Your sandbox API key** dialog. Copy it then: it is not shown again.
 
+The dashboard asks each member to set up an authenticator before sending. In sandbox, scan the QR code with any authenticator app, or enter `123456` to skip. `123456` is also always accepted when you approve a payment.
+
 The key from that dialog has no `payouts:read`, `webhooks:read` or `webhooks:write`. To read payouts, subscribe to webhooks, or for any other key, switch the dashboard header to **Sandbox** and create one from **Settings** → **API Keys**. See [Authentication](/authentication#scopes).
 
 ## Environment
@@ -29,8 +31,10 @@ A key used against the wrong host is refused with `403 ENV_SCOPE_MISMATCH`. See 
 
 - **Payouts** go through production's flow: quote, execute, funding, conversion and delivery. The provider steps are simulated, so a payout reaches `completed` without a real transfer. Use the [test outcomes](#payout-test-outcomes) below to make one fail.
 - **Stablecoin collections** are paid with a [test payment](#pay-a-stablecoin-invoice). No wallet or test tokens are needed.
-- **Fiat collections** are paid with the [fiat simulator](#pay-a-bank-transfer-invoice).
-- **Settlements** complete straight away. See [Settlements](/guides/settlements#sandbox).
+- **Fiat collections** are paid with the [fiat simulator](#pay-a-bank-transfer-invoice), or with a [test deposit](#send-a-test-deposit) from the dashboard.
+- **Settlements** charge production's fee and complete after a short delay. See [Settlements](/guides/settlements#sandbox).
+- **Fees** follow each vendor's schedule for the rail, as in production. There is no flat sandbox fee.
+- **Conversion links** are not offered. A payment link that converts currency on payment is refused when you create it.
 
 Every simulated change sends the webhook production would send for it. Build and test your webhook handling against sandbox. See [Webhooks in sandbox](#webhooks-in-sandbox).
 
@@ -87,13 +91,17 @@ Each invoice can be test-paid once. Both routes answer `409 CONFLICT` for an inv
 
 ## Pay a bank-transfer invoice
 
-`POST /api/sandbox/collections/payment-links/{reference}/test-fiat-payment` marks an open `fiat` link paid, as though the payer had wired the invoice amount quoting its reference. It needs no API key. On the sandbox host its full URL starts `https://api.teel.finance/sandbox/sandbox/collections/…`: the first `/sandbox` selects the environment, the second is part of the route.
+`POST /api/sandbox/collections/payment-links/{reference}/test-fiat-payment` pays an open `fiat` link what is still owed, as though the payer had wired it quoting its reference, into the same account the payer page shows. It needs no API key. On the sandbox host its full URL starts `https://api.teel.finance/sandbox/sandbox/collections/…`: the first `/sandbox` selects the environment, the second is part of the route.
 
 ```bash
 curl -X POST https://api.teel.finance/sandbox/sandbox/collections/payment-links/PL-MZ7Q4WX2NB5KD3RTY6PLVHC2EA/test-fiat-payment
 ```
 
-The link turns `paid` and you receive `collections.payment_link.paid`. See [Fiat collections](/guides/fiat-collections#testing-in-sandbox) for its limits and errors.
+The link turns `paid` and you receive `collections.payment_link.paid`. A link that is already covered owes nothing, so a test payment pays nothing. After a part payment it pays only the rest. See [Fiat collections](/guides/fiat-collections#testing-in-sandbox) for its limits and errors.
+
+## Send a test deposit
+
+In the dashboard, open **Top up** on a wallet, choose **Bank transfer** and click **Send a test deposit**. The account's bank reports the amount as arrived, and it is credited the way a real wire is. It waits until the deposit shows, and nothing is credited by itself. An account that converts credits at the sandbox's FX rate for the currency, less the vendor's deposit fee where it has one. The button quotes no invoice reference, so it does not pay an invoice: use the [bank-transfer test payment](#pay-a-bank-transfer-invoice) for that. A holding account's **Details** dialog keeps its own **Simulate transfer** button. There is no API route for either.
 
 ## Webhooks in sandbox
 
@@ -108,8 +116,8 @@ Sandbox subscriptions are separate from production ones. Create one with an `sk_
 | `payout.created` | Execute a payout with [`POST /rfq/execute`](/api-reference/payouts/execute). |
 | `payout.status.updated` | Fires on every status change of that payout until it is `completed`. Add a [test suffix](#payout-test-outcomes) to get `failed` instead. |
 | `collections.payment_link.paid` | Make a [test payment](#pay-a-stablecoin-invoice) on an open stablecoin link, or [pay a bank-transfer link](#pay-a-bank-transfer-invoice). |
-| `collections.deposit.received` | Simulate an incoming bank deposit to a receiving account from the dashboard. There is no API route for it. |
-| `collections.offramp.status.updated` | Create a [settlement](/guides/settlements). Sandbox sends one event, with `status: "completed"`. |
+| `collections.deposit.received` | [Send a test deposit](#send-a-test-deposit) to a receiving account, or simulate a transfer into a wallet, from the dashboard. There is no API route for either. |
+| `collections.offramp.status.updated` | Create a [settlement](/guides/settlements#sandbox). It fires as the settlement moves from `settling` to `completed`, or to `failed` when you [make it fail](/guides/settlements#sandbox). |
 
 ### Testing your endpoint
 
