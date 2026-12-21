@@ -84,13 +84,14 @@ Register an HTTP webhook to be told when a payout moves, instead of polling. Cal
 
 ## Collections
 
-Collections is the receiving side: your payers pay you, and you settle what you hold.
+Collections is the receiving side: your payers pay you, and you hold what they pay.
 
 - **Payment links** are invoices. A `stablecoin` link is paid on-chain to the buyer's own receiving address. A `fiat` link is paid by bank transfer into your receiving account. See [Stablecoin collections](/guides/stablecoin-collections).
 - **Receiving accounts** are fiat bank accounts for your business. Money paid into them arrives as **deposits**. See [Fiat collections](/guides/fiat-collections).
-- **Settlements** convert what you hold and pay it out to a recipient, in fiat or USDC. See [Settlements](/guides/settlements).
 
-All three report status changes through [webhooks](/guides/webhooks#collections-events).
+Both report status changes through [webhooks](/guides/webhooks#collections-events).
+
+Collected funds leave as a [payout](/api-reference/payouts/execute) funded from your collections wallet or receiving account, or as a Convert in the dashboard. There is no separate settlement API. A collections wallet funds only a single fiat payout (`POST /rfq/execute`): a [batch](/api-reference/payouts/execute-batch) or a stablecoin-to-stablecoin payout from it is refused with `422 COLLECTIONS_WALLET_SOURCE_NOT_SUPPORTED`.
 
 ## Payment link status
 
@@ -135,49 +136,3 @@ stateDiagram-v2
 | `failed` | Rejected, or returned after it was credited. |
 
 A deposit can first appear at any of these statuses, depending on what the bank reports first. Once `credited` or `failed`, it never moves back to `detected` or `verifying`.
-
-## Settlement status
-
-```mermaid
-stateDiagram-v2
-    [*] --> pending
-    pending --> transferring
-    transferring --> settling
-    transferring --> completed
-    settling --> completed
-    pending --> failed
-    transferring --> failed
-    settling --> failed
-    completed --> [*]
-    failed --> [*]
-```
-
-| Status | Meaning |
-|---|---|
-| `pending` | Recorded. Nothing has moved yet. |
-| `transferring` | The stablecoin is being sent for conversion. `transferTxHash` appears once it is sent. |
-| `settling` | Sent for conversion and on its way to the recipient. |
-| `completed` | Delivered. Terminal. |
-| `failed` | Did not complete. `failureCode` says why. Terminal. |
-
-Every change fires `collections.offramp.status.updated`; a settlement created as `pending` fires nothing until its first change. A settlement can go from `transferring` straight to `completed`. In sandbox, a settlement follows production's statuses. It rests at `settling`, then moves to `completed` after a short delay, and fires an event at each status change, as in production.
-
-### Settlement reasons
-
-`reason` on a preview, `details.reason` on a refused settlement, and `failureCode` on a failed one all use this stable list. New values may be added, so handle unknown ones.
-
-| Reason | Meaning |
-|---|---|
-| `INSUFFICIENT_BALANCE` | Not enough balance to settle. |
-| `AMOUNT_EXCEEDS_BALANCE` | The amount plus fees is more than your balance. Send less. |
-| `AMOUNT_BELOW_MIN` | Below the route's minimum. Settle a larger amount. |
-| `AMOUNT_VARIANCE_EXCEEDED` | The amount moved by more than the allowed variance while settling. |
-| `INVOICE_DOCUMENT_REQUIRED` | An invoice is required for the money being settled and none is on file. |
-| `DESTINATION_INVALID` | The recipient's payment method or payout address can't receive this settlement. |
-| `ROUTE_UNAVAILABLE` | No route serves this currency or destination. |
-| `RATE_UNAVAILABLE` | No rate is available right now. Try again later. |
-| `FEE_UNVERIFIED` | The fee could not be verified, often because a flat fee is larger than the amount. Settle a larger amount. |
-| `SETTLEMENT_UNAVAILABLE` | An operational cause. Try again later, or contact support. |
-| `SETTLEMENT_FAILED` | An operational failure. Contact support. |
-| `SCREENING_DECLINED` | Compliance screening declined the settlement, and will decline it again. |
-| `SCREENING_UNDER_REVIEW` | The settlement is held for compliance review. Settle again after 24 hours. |

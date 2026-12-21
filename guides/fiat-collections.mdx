@@ -135,4 +135,4 @@ The simulator pays only what is still owed on the link, into the same account th
 
 ## Next steps
 
-Settle your stablecoin balance (`held`), including what `auto_onramp` accounts converted, to a recipient. See [Settlements](/guides/settlements).
+Pay out what you collected. Your receiving accounts and your collections wallet, which holds what `auto_onramp` accounts converted, are funding sources: find one with [List payment methods](/api-reference/payment-methods/list) and pass its `id` as `userPaymentMethodId` when you [execute a payout](/api-reference/payouts/execute). A collections wallet funds only a single fiat payout (`POST /rfq/execute`): a [batch](/api-reference/payouts/execute-batch) or a stablecoin-to-stablecoin payout from it is refused with `422 COLLECTIONS_WALLET_SOURCE_NOT_SUPPORTED`. See [Payment methods](/guides/payment-methods).

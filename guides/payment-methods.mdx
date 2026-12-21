@@ -21,7 +21,7 @@ Teel has two distinct concepts that are easy to confuse:
 
 Your funding sources are your receiving accounts and your collections wallets. They are set up in the Teel dashboard, during or after onboarding, and cannot be created or changed with an API key.
 
-To pay out from one, list them with [`GET /payment-methods`](/api-reference/payment-methods/list) (scope `payment_methods:read`) and pass the row's `id` as `userPaymentMethodId` on [`POST /rfq/execute`](/api-reference/payouts/execute) or [`POST /rfq/execute-batch`](/api-reference/payouts/execute-batch). You can also pass it to the quote endpoints so the price includes that source.
+To pay out from one, list them with [`GET /payment-methods`](/api-reference/payment-methods/list) (scope `payment_methods:read`) and pass the row's `id` as `userPaymentMethodId` on [`POST /rfq/execute`](/api-reference/payouts/execute) or [`POST /rfq/execute-batch`](/api-reference/payouts/execute-batch). A collections wallet is the exception: it funds only a single fiat payout on `POST /rfq/execute`, and a batch or stablecoin-to-stablecoin payout from it is refused with `422 COLLECTIONS_WALLET_SOURCE_NOT_SUPPORTED`. You can also pass it to the quote endpoints so the price includes that source.
 
 <Note>
 Bank accounts and wallets added by hand in the dashboard are not returned to API keys.

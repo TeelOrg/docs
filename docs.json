@@ -61,7 +61,6 @@
               "guides/crypto-payout",
               "guides/stablecoin-collections",
               "guides/fiat-collections",
-              "guides/settlements",
               "guides/webhooks",
               "guides/sandbox-testing"
             ]
@@ -184,16 +183,6 @@
                   "api-reference/collections/deposits/list",
                   "api-reference/collections/deposits/get"
                 ]
-              },
-              {
-                "group": "Settlements",
-                "pages": [
-                  "api-reference/collections/settlements/preview",
-                  "api-reference/collections/settlements/upload-document",
-                  "api-reference/collections/settlements/create",
-                  "api-reference/collections/settlements/list",
-                  "api-reference/collections/settlements/get"
-                ]
               }
             ]
           },
@@ -225,5 +214,9 @@
         ]
       }
     ]
-  }
+  },
+  "redirects": [
+    { "source": "/guides/settlements", "destination": "/guides/payment-methods" },
+    { "source": "/api-reference/collections/settlements/:slug*", "destination": "/errors" }
+  ]
 }

@@ -8,7 +8,7 @@ import Headers from '/snippets/collections/headers.mdx';
 
 Returns the same balances as the dashboard home:
 
-- **`held`**: stablecoin you can settle, one entry per asset. This includes what [`auto_onramp`](/api-reference/collections/virtual-accounts/list) receiving accounts converted.
+- **`held`**: stablecoin you hold, one entry per asset. This includes what [`auto_onramp`](/api-reference/collections/virtual-accounts/list) receiving accounts converted. It leaves as a single fiat [payout](/api-reference/payouts/execute) funded from your collections wallet; a batch or stablecoin-to-stablecoin payout from it is refused with `422 COLLECTIONS_WALLET_SOURCE_NOT_SUPPORTED`.
 - **`fiatBalances`**: fiat sitting in your receiving accounts, one entry per account: what a `hold` account can spend, and, depending on how your account is set up, anything that has arrived on an `auto_onramp` account but is not converted yet. The figure can be up to 60 seconds old.
 
 A figure that can't be read is left out and sets `available` to `false`. **A missing entry is never a zero balance.**
@@ -22,7 +22,7 @@ A figure that can't be read is left out and sets `available` to `false`. **A mis
 ## Response
 
 <ResponseField name="held" type="object[]" required>
-  Settleable stablecoin, one entry per asset.
+  Stablecoin you hold, one entry per asset.
   <Expandable title="held[]">
     <ResponseField name="asset" type="string" required>Asset symbol, for example `USDT` or `USDC`.</ResponseField>
     <ResponseField name="amount" type="string" required>Decimal string.</ResponseField>

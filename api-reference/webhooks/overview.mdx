@@ -15,7 +15,6 @@ Every event is delivered as the envelope `{ "type", "createdAt", "data" }`. Thes
 | `payout.status.updated` | A payout's step or status changed | — |
 | `collections.payment_link.paid` | A payment link reached `paid` | `collections:read` |
 | `collections.deposit.received` | A deposit into a receiving account was credited | `collections:read` |
-| `collections.offramp.status.updated` | A settlement changed status | `collections:read` |
 
 Subscribing to a `collections.*` event with a key that lacks `collections:read` returns `403 INSUFFICIENT_SCOPE`. See the [Webhooks guide](/guides/webhooks) for payload shapes, including the [collections events](/guides/webhooks#collections-events).
 
@@ -29,10 +28,6 @@ Each collections event's `data` is the same object the matching `GET` returns.
 
 <ResponseField name="collections.deposit.received" type="object">
   `type`, `createdAt` (ISO 8601), and `data`: a deposit. Same fields as [Get deposit](/api-reference/collections/deposits/get#response).
-</ResponseField>
-
-<ResponseField name="collections.offramp.status.updated" type="object">
-  `type`, `createdAt` (ISO 8601), and `data`: a settlement. Same fields as [Get settlement](/api-reference/collections/settlements/get#response).
 </ResponseField>
 
 ```json collections.deposit.received

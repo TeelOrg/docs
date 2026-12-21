@@ -18,7 +18,7 @@ You register one or more URLs, Teel POSTs signed events to them whenever activit
 Create a subscription with `POST /webhooks/subscriptions` (scope `webhooks:write`), or in the dashboard under **Settings** → **Webhooks** → **Add Subscription**. You provide:
 
 - **url** — must be `https://`. Loopback, RFC1918 / private IPv4 and IPv6 ranges, link-local addresses, and known cloud metadata hosts are rejected at create time and at delivery time (DNS is re-resolved before each POST).
-- **events** — pick from the allow list: `payout.created`, `payout.status.updated`, `collections.payment_link.paid`, `collections.deposit.received`, `collections.offramp.status.updated`. The three `collections.*` events also need the `collections:read` scope on the key that subscribes; without it you get `403 INSUFFICIENT_SCOPE`.
+- **events** — pick from the allow list: `payout.created`, `payout.status.updated`, `collections.payment_link.paid`, `collections.deposit.received`. The two `collections.*` events also need the `collections:read` scope on the key that subscribes; without it you get `403 INSUFFICIENT_SCOPE`. `collections.offramp.status.updated` is retired: it is still accepted but dropped from the subscription and never delivered.
 - **label** — optional; helps you identify the subscription later (never sent to your endpoint).
 
 ```bash
@@ -243,16 +243,15 @@ Fires every time a payout's status or step changes. Multiple events are emitted 
 
 ### Collections events
 
-Three events cover [collections](/concepts#collections). Each `data` is exactly what the matching `GET` returns, so one parser serves both.
+Two events cover [collections](/concepts#collections). Each `data` is exactly what the matching `GET` returns, so one parser serves both.
 
 - Subscribing needs the **`collections:read`** scope on the key that calls `POST /webhooks/subscriptions` (or `PATCH` to add them). Without it, you get `403 INSUFFICIENT_SCOPE` with `details.requiredScopes` naming the missing scope per event.
-- They are business-wide. Every member of your business with an active subscription to the event receives it, including for payment links, deposits and settlements made in the dashboard.
+- They are business-wide. Every member of your business with an active subscription to the event receives it, including for payment links and deposits made in the dashboard.
 
 | Event | When it fires | `data` |
 | --- | --- | --- |
 | `collections.payment_link.paid` | A payment link reaches `paid`. Sent once per link. | A payment link, as [Get payment link](/api-reference/collections/payment-links/get) returns it. |
 | `collections.deposit.received` | A deposit into a receiving account is credited, on `hold` and `auto_onramp` accounts alike. | A deposit, as [Get deposit](/api-reference/collections/deposits/get) returns it. |
-| `collections.offramp.status.updated` | A settlement changes status. Sent once per change. | A settlement, as [Get settlement](/api-reference/collections/settlements/get) returns it. |
 
 #### `collections.payment_link.paid`
 
@@ -306,29 +305,7 @@ Three events cover [collections](/concepts#collections). Each `data` is exactly 
 }
 ```
 
-#### `collections.offramp.status.updated`
-
-```json
-{
-  "type": "collections.offramp.status.updated",
-  "createdAt": "2026-10-14T01:12:41Z",
-  "data": {
-    "id": "a7b8c9d0-e1f2-4a3b-8c4d-5e6f7a8b9c0d",
-    "status": "completed",
-    "sourceAmount": "1001.210000",
-    "sourceAsset": "USDTTRON",
-    "targetAmount": "1000.00",
-    "targetCurrency": "USD",
-    "feeAmount": "2.000000",
-    "recipientPaymentMethodId": "3f2e1d0c-9b8a-4c7d-8e6f-5a4b3c2d1e0f",
-    "transferTxHash": "5d1e8f3a9c2b7e4f6a0d1c3b5e7f9a2c4d6e8f0a1b3c5d7e9f2a4c6e8b0d1f3a",
-    "createdAt": "2026-10-13T15:00:02Z",
-    "updatedAt": "2026-10-14T01:12:40Z"
-  }
-}
-```
-
-A settlement created as `pending` sends nothing until its status first changes. Deliveries are at-least-once and can arrive out of order, so compare `data.updatedAt` or re-read the settlement before acting on a status.
+Deliveries are at-least-once and can arrive out of order, so compare `data.updatedAt` or re-read the object before acting on a status.
 
 ---
 

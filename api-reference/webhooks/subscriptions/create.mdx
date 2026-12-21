@@ -27,7 +27,7 @@ Register a delivery URL.
 </ParamField>
 
 <ParamField body="events" type="string[]" required>
-  Non-empty list of event types. Allowed: `payout.created`, `payout.status.updated`, `collections.payment_link.paid`, `collections.deposit.received`, `collections.offramp.status.updated`. The `collections.*` events also need the `collections:read` scope on this key.
+  Non-empty list of event types. Allowed: `payout.created`, `payout.status.updated`, `collections.payment_link.paid`, `collections.deposit.received`. The `collections.*` events also need the `collections:read` scope on this key. `collections.offramp.status.updated` is retired: it is still accepted here but dropped from the subscription and never delivered.
 </ParamField>
 
 <ParamField body="label" type="string">
@@ -76,7 +76,7 @@ The other fields (`userId`, `url`, `events`, `label`, `lastSuccessAt`, `lastFail
 | Status | Code | When |
 | --- | --- | --- |
 | `400` | `INVALID_JSON` | The body is not valid JSON, `url` or `events` is missing, or `url` is not a URL. |
-| `400` | `INVALID_REQUEST` | `url` is not `https://`, has no host, or points at a private, loopback or metadata address, or `events` names an unknown event type. |
+| `400` | `INVALID_REQUEST` | `url` is not `https://`, has no host, or points at a private, loopback or metadata address, or `events` is empty (counting after any retired event is dropped) or names an unknown event type. |
 | `400` | `IDEMPOTENCY_KEY_INVALID` | `Idempotency-Key` is malformed. |
 | `401` | `UNAUTHORIZED` | Missing or invalid key. |
 | `403` | `INSUFFICIENT_SCOPE` | Key lacks `webhooks:write`, or a `collections.*` event was requested by a key without `collections:read`. In the second case `details.requiredScopes` maps each such event to the scope it needs. |

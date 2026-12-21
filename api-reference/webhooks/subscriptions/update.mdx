@@ -27,7 +27,7 @@ All fields are optional — any field you omit stays unchanged. Returns the upda
 </ParamField>
 
 <ParamField body="events" type="string[]">
-  New event allow-list. Replaces the existing list. Adding a `collections.*` event needs the `collections:read` scope on this key, or returns `403 INSUFFICIENT_SCOPE`.
+  New event allow-list. Replaces the existing list. Adding a `collections.*` event needs the `collections:read` scope on this key, or returns `403 INSUFFICIENT_SCOPE`. `collections.offramp.status.updated` is retired: it is still accepted but dropped from the list and never delivered. A list naming only retired events returns `400` if the subscription has any other event; on a subscription whose events are all retired, it leaves them unchanged.
 </ParamField>
 
 <ParamField body="status" type="string">
@@ -65,7 +65,7 @@ Same shape as one row on [List subscriptions](/api-reference/webhooks/subscripti
 | --- | --- | --- |
 | `400` | `INVALID_PARAMETER` | `id` is not a UUID. |
 | `400` | `INVALID_JSON` | The body is not valid JSON, or `url` is not a URL. |
-| `400` | `INVALID_REQUEST` | `url` fails the [Create](/api-reference/webhooks/subscriptions/create) rules, `events` is empty or names an unknown event type, or `status` is not `active` or `paused`. |
+| `400` | `INVALID_REQUEST` | `url` fails the [Create](/api-reference/webhooks/subscriptions/create) rules, `events` is empty, names an unknown event type, or names only retired events on a subscription that has another event, or `status` is not `active` or `paused`. |
 | `401` | `UNAUTHORIZED` | Missing or invalid key. |
 | `403` | `INSUFFICIENT_SCOPE` | Key lacks `webhooks:write`, or `events` includes a `collections.*` event and the key lacks `collections:read`. |
 | `404` | `WEBHOOK_SUBSCRIPTION_NOT_FOUND` | The subscription does not exist or is not yours. |

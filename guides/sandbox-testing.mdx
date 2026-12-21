@@ -33,7 +33,6 @@ A key used against the wrong host is refused with `403 ENV_SCOPE_MISMATCH`. See 
 - **Stablecoin collections** are paid with a [test payment](#pay-a-stablecoin-invoice). No wallet or test tokens are needed.
 - **Card payments** run in Stripe test mode, on a Stripe sandbox of the sandbox's own. Use [Stripe's test cards](https://docs.stripe.com/testing#cards). A business that set up card payments or a billing card before this switch sets them up again.
 - **Fiat collections** are paid with the [fiat simulator](#pay-a-bank-transfer-invoice), or with a [test deposit](#send-a-test-deposit) from the dashboard.
-- **Settlements** charge production's fee and complete after a short delay. See [Settlements](/guides/settlements#sandbox).
 - **Fees** follow each vendor's schedule for the rail, as in production. There is no flat sandbox fee.
 - **Conversion links** are not offered. A payment link that converts currency on payment is refused when you create it.
 
@@ -134,7 +133,6 @@ Sandbox subscriptions are separate from production ones. Create one with an `sk_
 | `payout.status.updated` | Fires on every status change of that payout until it is `completed`. Add a [test suffix](#payout-test-outcomes) to get `failed` instead. |
 | `collections.payment_link.paid` | Make a [test payment](#pay-a-stablecoin-invoice) on an open stablecoin link, or [pay a bank-transfer link](#pay-a-bank-transfer-invoice). |
 | `collections.deposit.received` | [Send a test deposit](#send-a-test-deposit) to a receiving account, or simulate a transfer into a wallet, from the dashboard. There is no API route for either. |
-| `collections.offramp.status.updated` | Create a [settlement](/guides/settlements#sandbox). It fires as the settlement moves from `settling` to `completed`, or to `failed` when you [make it fail](/guides/settlements#sandbox). |
 
 ### Testing your endpoint
 
