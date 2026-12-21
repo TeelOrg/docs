@@ -113,7 +113,7 @@ In production, the payer sends `usdtAmount` to `depositAddress` from their own w
 
 With your API key, pay a stablecoin link with [`POST /collections/payment-links/{id}/test-payment`](/api-reference/collections/payment-links/test-payment). It takes the link's `id`.
 
-Sandbox also has public simulator routes, which the payer pages call. The two below take the link's `reference` and need no API key, because they stand in for the payer. Like every route, they answer with or without the `/api` prefix, so `$TEEL_API/sandbox/collections/…` below is `POST /api/sandbox/collections/…`. See [Testing in sandbox](/guides/sandbox-testing) for everything sandbox simulates.
+Sandbox also has public simulator routes, which the payer pages call. The two below take the link's `reference` and need no API key, because they stand in for the payer. Like every route, they answer with or without the `/api` prefix, so `$TEEL_API/sandbox/collections/…` below is `POST /api/sandbox/collections/…`. See [Testing in sandbox](/guides/sandbox-testing) for everything sandbox simulates. To test a rejected payment and its refund, see [Test a screening rejection](/guides/sandbox-testing#test-a-screening-rejection).
 
 <Tabs>
   <Tab title="Stablecoin link">

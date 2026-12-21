@@ -31,6 +31,7 @@ A key used against the wrong host is refused with `403 ENV_SCOPE_MISMATCH`. See 
 
 - **Payouts** go through production's flow: quote, execute, funding, conversion and delivery. The provider steps are simulated, so a payout reaches `completed` without a real transfer. Use the [test outcomes](#payout-test-outcomes) below to make one fail.
 - **Stablecoin collections** are paid with a [test payment](#pay-a-stablecoin-invoice). No wallet or test tokens are needed.
+- **Card payments** run in Stripe test mode, on a Stripe sandbox of the sandbox's own. Use [Stripe's test cards](https://docs.stripe.com/testing#cards). A business that set up card payments or a billing card before this switch sets them up again.
 - **Fiat collections** are paid with the [fiat simulator](#pay-a-bank-transfer-invoice), or with a [test deposit](#send-a-test-deposit) from the dashboard.
 - **Settlements** charge production's fee and complete after a short delay. See [Settlements](/guides/settlements#sandbox).
 - **Fees** follow each vendor's schedule for the rail, as in production. There is no flat sandbox fee.
@@ -89,6 +90,22 @@ curl -X POST https://api.teel.finance/sandbox/collections/payment-links/$LINK_ID
 
 Each invoice can be test-paid once. Both routes answer `409 CONFLICT` for an invoice that is not `open`, one with no stablecoin amount (a `fiat` link), or one already test-paid. In production the public route answers `403 SANDBOX_PROD_REFUSED`. The API route does too, once the key passes its scope and collections checks; a key that fails one gets that error instead. See [Stablecoin collections](/guides/stablecoin-collections#simulate-payment-in-sandbox) for the full flow.
 
+## Test a screening rejection
+
+To see what a payer and your webhooks go through when a payment is rejected by screening, make a test payment fail it.
+
+1. Create a stablecoin invoice for a buyer who has an email address. The payer email is where the refund link is sent.
+2. Make a test payment whose stablecoin amount to pay ends in `.66` and is at least 5, for example `10.66` USDC, or a statement test payment of `6.66`. It fails simulated screening.
+
+What happens next:
+
+- As in production, the payment is held for Teel's compliance review. In sandbox a stand-in reviews it within a few minutes and returns it. Other held payments wait for Teel, as in production.
+- The invoice returns to `open`.
+- The refund goes back on its own only when the payment came from a wallet registered for that payer. Otherwise the payer is emailed a link to propose a refund address, and confirms it with the code emailed to them. The refund completes after that. With no payer email, the refund waits for Teel.
+- No webhook is sent for the hold, the rejection or the refund, as in production.
+- An invoice whose test payment was rejected can't be test-paid again. Create a new invoice to test again.
+- A refund address ending in `dead` or `beef` is refused when the payer proposes it.
+
 ## Pay a bank-transfer invoice
 
 `POST /api/sandbox/collections/payment-links/{reference}/test-fiat-payment` pays an open `fiat` link what is still owed, as though the payer had wired it quoting its reference, into the same account the payer page shows. It needs no API key. On the sandbox host its full URL starts `https://api.teel.finance/sandbox/sandbox/collections/…`: the first `/sandbox` selects the environment, the second is part of the route.
@@ -133,6 +150,7 @@ Sandbox subscriptions are separate from production ones. Create one with an `sk_
 - [ ] Create your production webhook subscriptions and store their new `whsec_…` secrets. Sandbox subscriptions and secrets don't carry over.
 - [ ] Create your recipients again in production. Sandbox data doesn't carry over.
 - [ ] Remove `-SBX-` suffixes from the references you send. Production ignores them, but they stay on the payout.
+- [ ] Drop any `.66` amounts you used only to test a screening rejection.
 - [ ] Remove test-payment calls and calls to the `/sandbox/` simulator routes. In production they are refused with `403`.
 - [ ] Fund fiat payouts for real. Sandbox reports a payout's funding as received for you; in production, send the transfer the payout's banking instructions ask for.
 - [ ] Drive your status handling from webhooks or polling, not from timings you saw in sandbox.
