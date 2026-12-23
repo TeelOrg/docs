@@ -33,10 +33,27 @@ A key used against the wrong host is refused with `403 ENV_SCOPE_MISMATCH`. See 
 - **Stablecoin collections** are paid with a [test payment](#pay-a-stablecoin-invoice). No wallet or test tokens are needed.
 - **Card payments** run in Stripe test mode, on a Stripe sandbox of the sandbox's own. Use [Stripe's test cards](https://docs.stripe.com/testing#cards). A business that set up card payments or a billing card before this switch sets them up again.
 - **Fiat collections** are paid with the [fiat simulator](#pay-a-bank-transfer-invoice), or with a [test deposit](#send-a-test-deposit) from the dashboard.
-- **Fees** follow each vendor's schedule for the rail, as in production. There is no flat sandbox fee.
+- **Fees** follow each vendor's schedule for the rail, as in production. There is no flat sandbox fee. Converting USDT to USDC or USD carries a 0.16 % fee, as in production. Converting USDC to USDT, USD to USDT, or between USD and USDC is free.
+- **Recipient checks** apply to some payouts only. See [Recipient checks](#recipient-checks).
 - **Conversion links** are not offered. A payment link that converts currency on payment is refused when you create it.
 
 Every simulated change sends the webhook production would send for it. Build and test your webhook handling against sandbox. See [Webhooks in sandbox](#webhooks-in-sandbox).
+
+## Recipient checks
+
+In sandbox, some payouts refuse a recipient whose details are missing or invalid for the destination. The check uses requirements copied from the providers' test environments, and it is not a full copy of production's checks. It runs only for some of the providers a payout can be routed to, so it does not cover every payout in these corridors.
+
+| Corridor | Country | Checked |
+| --- | --- | --- |
+| GBP | United Kingdom | Yes |
+| EUR | Germany (SEPA) | Yes |
+| USD | United States | Wire only. ACH is unchecked. |
+| PHP | Philippines | PESONET, and INSTAPAY for individuals. INSTAPAY for businesses is unchecked. |
+| SGD | Singapore | Yes |
+
+In Indonesia (IDR), the United Arab Emirates (AED) and Malaysia (MYR), sandbox does not refuse a recipient for missing details. Production may.
+
+A recipient that passes in sandbox can still be refused in production, so confirm each corridor's required details before you go live. EUR recipients outside Germany, and every corridor not listed, are accepted unchecked.
 
 ## Payout test outcomes
 
