@@ -167,7 +167,7 @@ Response: `{ "success": true, "data": { … } }`.
 ## Fees
 
 <ResponseField name="fees.teelFee" type="number">Teel's fee on this payout.</ResponseField>
-<ResponseField name="fees.teelFeeBps" type="integer">Teel's fee in basis points (1 bp = 0.01%).</ResponseField>
+<ResponseField name="fees.teelFeeBps" type="number">Teel's fee in basis points (1 bp = 0.01%), with at most two decimals. A whole value has no decimal point (`20`, not `20.00`). It used to be an integer, so read it as a decimal number.</ResponseField>
 <ResponseField name="fees.partnerFee" type="number">Your markup. `0` unless configured.</ResponseField>
 <ResponseField name="fees.gasFee" type="number">On-chain gas passed through, on stablecoin flows.</ResponseField>
 

@@ -11,7 +11,7 @@
 <ResponseField name="fees" type="object">Per-leg fees: `onrampFee`, `offrampFee`, and `fundingFee` for a held-balance source.</ResponseField>
 <ResponseField name="teelFee" type="number">Teel's fee, in `toCcy`.</ResponseField>
 <ResponseField name="teelFeeExact" type="string">Teel's fee in `fromCcy` as an exact decimal. Held-balance sources only.</ResponseField>
-<ResponseField name="teelFeeBps" type="integer">Teel's fee in basis points.</ResponseField>
+<ResponseField name="teelFeeBps" type="number">Teel's fee in basis points, with at most two decimals. A whole value has no decimal point (`20`, not `20.00`). It used to be an integer, so read it as a decimal number.</ResponseField>
 <ResponseField name="gasFeeUsdc" type="number">On-chain gas, in USDC, when charged.</ResponseField>
 <ResponseField name="flatFees" type="array">Each flat fee charged apart from the rate, one line each: `kind` (`provider`, `rail`, `network` or `funding`), `amount` and `currency`. A `funding` fee is charged on top of `fromAmount`; the others are inside it. Absent when there are none.</ResponseField>
 <ResponseField name="isCryptoQuote" type="boolean">`true` when the route settles through a stablecoin.</ResponseField>

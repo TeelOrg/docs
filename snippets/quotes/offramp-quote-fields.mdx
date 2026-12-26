@@ -10,7 +10,7 @@
 <ResponseField name="deductedFromTransfer" type="number">Part of `providerFee` taken out of the transfer. Absent means all of it.</ResponseField>
 <ResponseField name="teelFee" type="number">Teel's fee, in the source token.</ResponseField>
 <ResponseField name="teelFeeExact" type="string">`teelFee` as an exact decimal. Only on quotes funded from your collections wallet.</ResponseField>
-<ResponseField name="teelFeeBps" type="integer">Teel's fee in basis points.</ResponseField>
+<ResponseField name="teelFeeBps" type="number">Teel's fee in basis points, with at most two decimals. A whole value has no decimal point (`20`, not `20.00`). It used to be an integer, so read it as a decimal number.</ResponseField>
 <ResponseField name="flatFees" type="array">Each flat fee charged apart from the rate, one line each: `kind` (`provider`, `rail` or `network`), `amount` and `currency`. Absent when there are none.</ResponseField>
 <ResponseField name="networkFeeWaived" type="boolean">`true` when the network fee of sending from your wallet is waived.</ResponseField>
 <ResponseField name="payoutRailOptions" type="array">Rails this route can pay, each with `rail` (`ach`, `wire` or `fednow`) and `fee` in the source token. Send one as `payoutRail` to price that rail.</ResponseField>
